@@ -1,0 +1,202 @@
+{
+  "info": {
+    "_postman_id": "47714b70-766c-41d5-a402-d1bb8f90d10a",
+    "name": "CorteClick API",
+    "description": "Autenticação, recuperação de senha e CRUDs de profissionais, serviços e agendamentos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "clientId", "value": "" },
+    { "key": "professionalUserId", "value": "" },
+    { "key": "professionalId", "value": "" },
+    { "key": "serviceId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "recoveryToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "Cadastrar cliente para agendamento",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('clientId', pm.response.json().user.id);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Cliente CorteClick\",\n  \"email\": \"cliente.corteclick@example.com\",\n  \"password\": \"SenhaForte123\",\n  \"phone\": \"63999990000\",\n  \"role\": \"CLIENT\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Cadastrar profissional para o perfil",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('professionalUserId', pm.response.json().user.id);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Profissional CorteClick\",\n  \"email\": \"profissional.corteclick@example.com\",\n  \"password\": \"SenhaForte123\",\n  \"phone\": \"63999991111\",\n  \"role\": \"PROFESSIONAL\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login do profissional",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"profissional.corteclick@example.com\",\n  \"password\": \"SenhaForte123\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profissionais (CRUD)",
+      "item": [
+        {
+          "name": "Criar profissional",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('professionalId', pm.response.json().id);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": {{professionalUserId}},\n  \"specialty\": \"Barbeiro\",\n  \"description\": \"Atendimento com hora marcada\",\n  \"phone\": \"63999991111\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"18:00\",\n  \"availableDays\": [\"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\", \"saturday\"]\n}" },
+            "url": "{{baseUrl}}/professionals"
+          }
+        },
+        {
+          "name": "Listar profissionais",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/professionals" }
+        },
+        {
+          "name": "Buscar profissional por ID",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/professionals/{{professionalId}}" }
+        },
+        {
+          "name": "Atualizar profissional",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": {{professionalUserId}},\n  \"specialty\": \"Barbeiro especialista\",\n  \"description\": \"Atendimento com hora marcada\",\n  \"phone\": \"63999991111\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"19:00\",\n  \"availableDays\": [\"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\", \"saturday\"]\n}" },
+            "url": "{{baseUrl}}/professionals/{{professionalId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Serviços (CRUD)",
+      "item": [
+        {
+          "name": "Criar serviço",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('serviceId', pm.response.json().id);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"professionalId\": {{professionalId}},\n  \"name\": \"Corte masculino\",\n  \"price\": 45.0,\n  \"duration\": 40,\n  \"description\": \"Corte tradicional\",\n  \"isActive\": true\n}" },
+            "url": "{{baseUrl}}/services"
+          }
+        },
+        {
+          "name": "Listar serviços",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/services" }
+        },
+        {
+          "name": "Buscar serviço por ID",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/services/{{serviceId}}" }
+        },
+        {
+          "name": "Atualizar serviço",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"professionalId\": {{professionalId}},\n  \"name\": \"Corte masculino premium\",\n  \"price\": 55.0,\n  \"duration\": 45,\n  \"description\": \"Corte tradicional\",\n  \"isActive\": true\n}" },
+            "url": "{{baseUrl}}/services/{{serviceId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agendamentos (CRUD)",
+      "item": [
+        {
+          "name": "Criar agendamento",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('appointmentId', pm.response.json().id);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"professionalId\": {{professionalId}},\n  \"serviceId\": {{serviceId}},\n  \"appointmentDate\": \"2026-12-15T14:30:00.000Z\",\n  \"status\": \"PENDING\",\n  \"notes\": \"Preferência por corte curto\"\n}" },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "Listar agendamentos",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/appointments" }
+        },
+        {
+          "name": "Buscar agendamento por ID",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/appointments/{{appointmentId}}" }
+        },
+        {
+          "name": "Atualizar agendamento",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"professionalId\": {{professionalId}},\n  \"serviceId\": {{serviceId}},\n  \"appointmentDate\": \"2026-12-15T15:00:00.000Z\",\n  \"status\": \"CONFIRMED\",\n  \"notes\": \"Horário confirmado\"\n}" },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limpeza (após todos os testes)",
+      "item": [
+        {
+          "name": "Excluir agendamento",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/appointments/{{appointmentId}}" }
+        },
+        {
+          "name": "Excluir serviço",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/services/{{serviceId}}" }
+        },
+        {
+          "name": "Excluir profissional",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/professionals/{{professionalId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Recuperação de senha",
+      "item": [
+        {
+          "name": "Solicitar token de recuperação",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200 && pm.response.json().recoveryToken) pm.collectionVariables.set('recoveryToken', pm.response.json().recoveryToken);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"profissional.corteclick@example.com\"\n}" },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Redefinir senha",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{recoveryToken}}\",\n  \"password\": \"NovaSenha123\"\n}" },
+            "url": "{{baseUrl}}/auth/reset-password"
+          }
+        },
+        {
+          "name": "Validar login com a nova senha",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"profissional.corteclick@example.com\",\n  \"password\": \"NovaSenha123\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    }
+  ]
+}
